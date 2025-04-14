@@ -1,33 +1,37 @@
-import React from "react";
-// import axios from "axios";
-import { useState, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import "./Dashboard.css";
 import Sidebar from "../Sidebar/Sidebar";
 import logo from "../../assets/logo.jpg";
+import AddAgency from "../AddAgency/AddAgency";
+import EditAgency from "../EditAgency/EditAgency";
 
-const Dashboard = () => {
-  // Sample hardcoded data (replace with API call later)
-  const agencies = [
-    {
-      id: 1,
-      name: "Selam Bus",
-      logo: logo,
-      description: "Leading national bus service provider.",
-      services: ["Luxury Buses", "Online Booking", "Parcel Delivery"],
-      contact: ["+251-911-123456", "info@selambus.com"],
-    },
-    {
-      id: 2,
-      name: "Golden Bus",
-      logo: logo,
-      description: "Reliable regional transport services.",
-      services: ["Affordable Fares", "Group Travel"],
-      contact: ["+251-922-654321", "support@goldenbus.com"],
-    },
-    // Add more agencies...
-  ];
+const Dashboard = ({ agencies, setAgencies }) => {
+  // const [agencies, setAgencies] = useState([
+  //   {
+  //     id: 1,
+  //     name: "Selam Bus",
+  //     logo: logo,
+  //     description: "Leading national bus service provider.",
+  //     services: ["Luxury Buses", "Online Booking", "Parcel Delivery"],
+  //     contact: ["+251-911-123456", "info@selambus.com"],
+  //     superAdminEmail: "admin@selambus.com", // Add this field
+  //   },
+  //   {
+  //     id: 2,
+  //     name: "Golden Bus",
+  //     logo: logo,
+  //     description: "Reliable regional transport services.",
+  //     services: ["Affordable Fares", "Group Travel"],
+  //     contact: ["+251-922-654321", "support@goldenbus.com"],
+  //     superAdminEmail: "admin@goldenbus.com", // Add this field
+  //   },
+  // ]);
+
   const [searchQuery, setSearchQuery] = useState("");
   const [sortOption, setSortOption] = useState("newest");
+  const [showAddModal, setShowAddModal] = useState(false);
+  // const [showEditModal, setShowEditModal] = useState(false);
+  // const [selectedAgency, setSelectedAgency] = useState(null);
 
   const filteredAgencies = useMemo(() => {
     let filtered = agencies.filter((agency) =>
@@ -39,52 +43,66 @@ const Dashboard = () => {
         filtered.sort((a, b) => a.name.localeCompare(b.name));
         break;
       case "oldest":
-        filtered.sort((a, b) => a.id - b.id); // assuming lower ID = older
+        filtered.sort((a, b) => a.id - b.id);
         break;
       case "newest":
       default:
-        filtered.sort((a, b) => b.id - a.id); // assuming higher ID = newer
+        filtered.sort((a, b) => b.id - a.id);
         break;
     }
 
     return filtered;
   }, [agencies, searchQuery, sortOption]);
 
-  // // Actual API call
-  // const [agencies, setAgencies] = useState([]);
-  // const [loading, setLoading] = useState(true);
-  // const [searchQuery, setSearchQuery] = useState("");
+  const handleAddAgency = (newAgency) => {
+    const agencyWithId = { ...newAgency, id: Date.now() };
+    setAgencies((prev) => [...prev, agencyWithId]);
+  };
 
-  // useEffect(() => {
-  //   axios
-  //     .get("http://localhost:5000/api/agencies") // Replace with your actual API endpoint
-  //     .then((response) => {
-  //       setAgencies(response.data);
-  //       setLoading(false);
-  //     })
-  //     .catch((error) => {
-  //       console.error("Failed to fetch agencies:", error);
-  //       setLoading(false);
-  //     });
-  // }, []);
+  // const handleEditAgency = (updatedAgency) => {
+  //   setAgencies((prev) =>
+  //     prev.map((agency) =>
+  //       agency.id === updatedAgency.id
+  //         ? { ...agency, ...updatedAgency }
+  //         : agency
+  //     )
+  //   );
+  //   setShowEditModal(false);
+  // };
 
-  // const filteredAgencies = agencies.filter((agency) =>
-  //   agency.name.toLowerCase().includes(searchQuery.toLowerCase())
-  // );
+  // const handleEditClick = (agency) => {
+  //   setSelectedAgency(agency);
+  //   setShowEditModal(true);
+  // };
 
   return (
     <div className="dashboard-container">
-      {/* Sidebar */}
       <Sidebar />
 
-      {/* Main Content */}
+      {showAddModal && (
+        <AddAgency
+          onClose={() => setShowAddModal(false)}
+          onSave={handleAddAgency}
+        />
+      )}
+
+      {/* {showEditModal && selectedAgency && (
+        <EditAgency
+          agencyData={selectedAgency}
+          onClose={() => setShowEditModal(false)}
+          onSave={handleEditAgency}
+        />
+      )} */}
+
       <main className="dashboard-main">
-        {/* Header */}
         <div className="dashboard-header">
           <div className="dashboard-title-actions">
             <h1>Travel Agencies</h1>
-            <button className="add-btn">Add Agency</button>
+            <button className="add-btn" onClick={() => setShowAddModal(true)}>
+              Add Agency
+            </button>
           </div>
+
           <div className="header-actions">
             <label className="sort-label">
               Sort By:
@@ -109,11 +127,9 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* Agency Cards */}
         <div className="agency-list grid">
           {filteredAgencies.map((agency) => (
             <div className="agency-card" key={agency.id}>
-              {/* Header with logo and status */}
               <div className="agency-header">
                 <div className="agency-logo-container">
                   <img
@@ -123,14 +139,11 @@ const Dashboard = () => {
                   />
                 </div>
                 <h3 className="agency-name">{agency.name}</h3>
-                {/* <span className="agency-status">Active</span> */}
               </div>
 
-              {/* Description */}
               <p className="agency-description">{agency.description}</p>
               <hr className="linebreak" />
 
-              {/* Contact Info */}
               <div className="agency-contact">
                 <p>
                   <i className="fas fa-envelope"></i> {agency.contact[1]}
@@ -141,16 +154,13 @@ const Dashboard = () => {
               </div>
               <hr className="linebreak" />
 
-              {/* Actions */}
               <div className="agency-actions">
-                <button
+                {/* <button
                   className="edit-btn"
-                  onClick={() => {
-                    console.log(`Edit agency: ${agency.name}`);
-                  }}
+                  onClick={() => handleEditClick(agency)}
                 >
                   <i className="fas fa-edit"></i> Edit
-                </button>
+                </button> */}
                 <button
                   className="view-details-btn"
                   onClick={() => {
