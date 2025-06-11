@@ -15,22 +15,24 @@ const DeleteLocationsPage = () => {
   const itemsPerPage = 5;
   const navigate = useNavigate();
 
-  useEffect(() => {
-    const loadLocations = async () => {
-      try {
-        const data = await fetchLocations();
-        setLocations(data);
-      } catch (error) {
-        console.error("Error fetching locations:", error);
-      }
-    };
+  // Centralized fetch function
+  const fetchAndSetLocations = async () => {
+    try {
+      const data = await fetchLocations();
+      setLocations(data);
+    } catch (error) {
+      console.error("Error fetching locations:", error);
+    }
+  };
 
-    loadLocations();
+  useEffect(() => {
+    fetchAndSetLocations();
   }, []);
 
   const handleDeleteClick = (location) => {
     setLocationToDelete(location);
     setAdminPassword("");
+    setError("");
   };
 
   const handleConfirmDelete = () => {
@@ -50,6 +52,7 @@ const DeleteLocationsPage = () => {
       try {
         await deleteLocation(locationToDelete.id, { password: adminPassword });
         setPendingDeletion(null);
+        fetchAndSetLocations(); // Refetch after successful delete
       } catch (error) {
         console.error("Error deleting location:", error);
         setError("Failed to delete location. Please check your password.");
